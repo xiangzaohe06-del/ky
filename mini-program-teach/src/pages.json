@@ -1,0 +1,136 @@
+{
+  "pages": [
+    {
+      "path": "pages/research/index",
+      "style": {
+        "navigationBarTitleText": "科研",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/teach/index",
+      "style": {
+        "navigationBarTitleText": "教学",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": { "navigationBarTitleText": "设置", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/post/index",
+      "style": {
+        "navigationBarTitleText": "岗位管理",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/stats/index",
+      "style": {
+        "navigationBarTitleText": "数据统计",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/project/index",
+      "style": {
+        "navigationBarTitleText": "项目管理",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/resource/index",
+      "style": {
+        "navigationBarTitleText": "资料管理",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/score/index",
+      "style": {
+        "navigationBarTitleText": "成绩录入",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/attendance/index",
+      "style": { "navigationBarTitleText": "课堂签到", "navigationStyle": "custom", "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/attendance/detail",
+      "style": { "navigationBarTitleText": "签到详情", "navigationStyle": "custom", "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/checkin/index",
+      "style": { "navigationBarTitleText": "学生课堂签到", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/homework/index",
+      "style": { "navigationBarTitleText": "作业管理", "navigationStyle": "custom", "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/homework/detail",
+      "style": { "navigationBarTitleText": "作业详情", "navigationStyle": "custom", "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/homework-submit/index",
+      "style": { "navigationBarTitleText": "学生作业", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "教师助手",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f5f5f5",
+    "app-plus": {
+      "background": "#f5f5f5"
+    }
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#bfbfbf",
+    "selectedColor": "#ef9736",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/teach/index",
+        "text": "教学"
+      },
+      {
+        "pagePath": "pages/research/index",
+        "text": "科研"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "uni-icons": "@dcloudio/uni-ui/lib/uni-icons/uni-icons.vue",
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+    }
+  }
+}

@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysUserMapper">
+
+	<resultMap type="SysUser" id="SysUserResult">
+		<id     property="userId"       column="user_id"      />
+		<result property="nickName"     column="nick_name"    />
+		<result property="phone"        column="phone"        />
+		<result property="roleId"       column="role_id"      />
+		<result property="salt"         column="salt"         />
+		<result property="avatar"       column="avatar"       />
+		<result property="sex"          column="sex"          />
+		<result property="email"        column="email"        />
+		<result property="deptId"       column="dept_id"      />
+		<result property="postId"       column="post_id"      />
+		<result property="createBy"     column="create_by"    />
+		<result property="updateBy"     column="update_by"    />
+		<result property="remark"       column="remark"       />
+		<result property="status"       column="status"       />
+		<result property="createTime"   column="create_time"  />
+		<result property="updateTime"   column="update_time"  />
+		<result property="deleteTime"   column="delete_time"  />
+		<result property="userName"     column="username"     />
+		<result property="password"     column="password"     />
+		<result property="roleIds"  column="role_ids"  javaType="java.lang.String" />
+		<result property="postIds"  column="post_ids"  javaType="java.lang.String" />
+	</resultMap>
+	
+    <resultMap id="deptResult" type="SysDept">
+        <id     property="deptId"    column="dept_id"     />
+        <result property="parentId"  column="parent_id"   />
+        <result property="deptName"  column="dept_name"   />
+        <result property="ancestors" column="ancestors"   />
+        <result property="orderNum"  column="order_num"   />
+        <result property="leader"    column="leader"      />
+        <result property="status"    column="dept_status" />
+    </resultMap>
+	
+    <resultMap id="RoleResult" type="SysRole">
+        <id     property="roleId"       column="role_id"        />
+        <result property="roleName"     column="role_name"      />
+        <result property="roleKey"      column="role_key"       />
+        <result property="roleSort"     column="role_sort"      />
+        <result property="dataScope"    column="data_scope"     />
+        <result property="status"       column="role_status"    />
+    </resultMap>
+
+	<sql id="Base_Column_List">
+		user_id, nick_name, phone, role_id, salt, avatar, sex, email, dept_id, post_id,
+		create_by, update_by, remark, status, create_time, update_time, delete_time,
+		username, password, role_ids, post_ids
+	</sql>
+
+	<select id="findByConditions" resultMap="SysUserResult">
+		SELECT
+		<include refid="Base_Column_List"/>
+		FROM
+		sys_users
+		<where>
+			<if test="username != null and username != ''">
+				<bind name="codePattern" value="'%' + username + '%'" />
+				AND username LIKE #{codePattern}
+			</if>
+			<if test="phone != null and phone != ''">
+				<bind name="namePattern" value="'%' + phone + '%'" />
+				AND phone LIKE #{namePattern}
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+			<if test="deptId != null">
+				AND dept_id = #{deptId}
+			</if>
+			AND delete_time IS NULL  <!-- 软删除过滤 -->
+		</where>
+		ORDER BY username
+	</select>
+	
+	<sql id="selectUser">
+        select u.user_id, u.dept_id, u.username, u.nick_name, u.email, u.avatar, u.phone, u.password, u.sex, u.status, u.create_by, u.create_time, u.remark, u.role_ids, post_ids,
+        d.dept_id, d.parent_id, d.dept_path, d.dept_name, d.sort, d.leader, d.status as dept_status,
+        r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status
+        from sys_users u
+		    left join sys_depts d on u.dept_id = d.dept_id
+		    left join sys_roles r on r.role_id = u.role_id
+    </sql>
+    
+    <select id="selectUserList" parameterType="SysUser" resultMap="SysUserResult">
+		select u.user_id, u.dept_id, u.nick_name, u.username, u.email, u.avatar, u.phone, u.sex, u.status, u.delete_time, u.create_by, u.create_time, u.remark, d.dept_name, d.leader from sys_users u
+		left join sys_depts d on u.dept_id = d.dept_id
+		where u.delete_time is null
+		<if test="userId != null and userId != 0">
+			AND u.user_id = #{userId}
+		</if>
+		<if test="userName != null and userName != ''">
+			AND u.username like concat('%', #{userName}, '%')
+		</if>
+		<if test="status != null and status != ''">
+			AND u.status = #{status}
+		</if>
+		<if test="phone != null and phone != ''">
+			AND u.phone like concat('%', #{phone}, '%')
+		</if>
+		<if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+			AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+		</if>
+		<if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+			AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+		</if>
+		<if test="deptId != null and deptId != 0">
+			AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_depts t WHERE find_in_set(#{deptId}, dept_path) ))
+		</if>
+		<!-- 数据范围过滤 -->
+		${params.dataScope}
+	</select>
+	
+	<select id="selectAllocatedList" parameterType="SysUser" resultMap="SysUserResult">
+	    select distinct u.user_id, u.dept_id, u.username, u.nick_name, u.email, u.phone, u.status, u.create_time
+	    from sys_users u
+			 left join sys_depts d on u.dept_id = d.dept_id
+			 left join sys_roles r on r.role_id = u.role_id
+	    where u.delete_time is null and r.role_id = #{roleId}
+	    <if test="userName != null and userName != ''">
+			AND u.username like concat('%', #{userName}, '%')
+		</if>
+		<if test="phone != null and phone != ''">
+			AND u.phone like concat('%', #{phone}, '%')
+		</if>
+		<!-- 数据范围过滤 -->
+		${params.dataScope}
+	</select>
+	
+	<select id="selectUnallocatedList" parameterType="SysUser" resultMap="SysUserResult">
+	    select distinct u.user_id, u.dept_id, u.username, u.nick_name, u.email, u.phone, u.status, u.create_time
+	    from sys_users u
+			 left join sys_depts d on u.dept_id = d.dept_id
+			 left join sys_roles r on r.role_id = u.role_id
+	    where u.delete_time is null and (r.role_id != #{roleId} or r.role_id IS NULL)
+	    and u.user_id not in (select u2.user_id from sys_users u2 where u2.role_id = #{roleId})
+	    <if test="userName != null and userName != ''">
+			AND u.username like concat('%', #{userName}, '%')
+		</if>
+		<if test="phone != null and phone != ''">
+			AND u.phone like concat('%', #{phone}, '%')
+		</if>
+		<!-- 数据范围过滤 -->
+		${params.dataScope}
+	</select>
+	
+	<select id="selectUserByUserName" parameterType="String" resultMap="SysUserResult">
+	    <include refid="selectUser"/>
+		where u.username = #{userName} and u.delete_time is null
+	</select>
+	
+	<select id="selectUserById" parameterType="Long" resultMap="SysUserResult">
+		<include refid="selectUser"/>
+		where u.user_id = #{userId}
+	</select>
+
+	<select id="selectPostIdsByUserId" parameterType="Long" resultType="java.lang.String">
+		select post_ids from sys_users
+		where user_id = #{userId}
+	</select>
+	
+	<select id="checkUserNameUnique" parameterType="String" resultMap="SysUserResult">
+		select user_id, username from sys_users where username = #{userName} and delete_time is null limit 1
+	</select>
+	
+	<select id="checkPhoneUnique" parameterType="String" resultMap="SysUserResult">
+		select user_id, phone from sys_users where phone = #{phone} and delete_time is null limit 1
+	</select>
+	
+	<select id="checkEmailUnique" parameterType="String" resultMap="SysUserResult">
+		select user_id, email from sys_users where email = #{email} and delete_time is null limit 1
+	</select>
+	
+	<insert id="insertUser" parameterType="SysUser" useGeneratedKeys="true" keyProperty="userId">
+ 		insert into sys_users(
+ 			<if test="userId != null and userId != 0">user_id,</if>
+ 			<if test="deptId != null and deptId != 0">dept_id,</if>
+ 			<if test="userName != null and userName != ''">username,</if>
+ 			<if test="nickName != null and nickName != ''">nick_name,</if>
+ 			<if test="email != null and email != ''">email,</if>
+ 			<if test="avatar != null and avatar != ''">avatar,</if>
+ 			<if test="phone != null and phone != ''">phone,</if>
+ 			<if test="sex != null and sex != ''">sex,</if>
+ 			<if test="password != null and password != ''">password,</if>
+ 			<if test="status != null and status != ''">status,</if>
+ 			<if test="createBy != null and createBy != ''">create_by,</if>
+ 			<if test="remark != null and remark != ''">remark,</if>
+ 			create_time
+ 		)values(
+ 			<if test="userId != null and userId != ''">#{userId},</if>
+ 			<if test="deptId != null and deptId != ''">#{deptId},</if>
+ 			<if test="userName != null and userName != ''">#{userName},</if>
+ 			<if test="nickName != null and nickName != ''">#{nickName},</if>
+ 			<if test="email != null and email != ''">#{email},</if>
+ 			<if test="avatar != null and avatar != ''">#{avatar},</if>
+ 			<if test="phone != null and phone != ''">#{phone},</if>
+ 			<if test="sex != null and sex != ''">#{sex},</if>
+ 			<if test="password != null and password != ''">#{password},</if>
+ 			<if test="status != null and status != ''">#{status},</if>
+ 			<if test="createBy != null and createBy != ''">#{createBy},</if>
+ 			<if test="remark != null and remark != ''">#{remark},</if>
+ 			sysdate()
+ 		)
+	</insert>
+	
+	<update id="updateUser" parameterType="SysUser">
+ 		update sys_users
+ 		<set>
+ 			<if test="deptId != null and deptId != 0">dept_id = #{deptId},</if>
+ 			<if test="nickName != null and nickName != ''">nick_name = #{nickName},</if>
+ 			<if test="email != null ">email = #{email},</if>
+ 			<if test="phone != null ">phone = #{phone},</if>
+ 			<if test="sex != null and sex != ''">sex = #{sex},</if>
+ 			<if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
+ 			<if test="password != null and password != ''">password = #{password},</if>
+ 			<if test="status != null and status != ''">status = #{status},</if>
+ 			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+ 			<if test="remark != null">remark = #{remark},</if>
+ 			update_time = sysdate()
+ 		</set>
+ 		where user_id = #{userId}
+	</update>
+	
+	<update id="updateUserStatus" parameterType="SysUser">
+ 		update sys_users set status = #{status} where user_id = #{userId}
+	</update>
+	
+	<update id="updateUserAvatar" parameterType="SysUser">
+ 		update sys_users set avatar = #{avatar} where username = #{userName}
+	</update>
+	
+	<update id="resetUserPwd" parameterType="SysUser">
+ 		update sys_users set password = #{password} where username = #{userName}
+	</update>
+
+	<update id="deleteUserById" parameterType="Long">
+		update sys_users
+		set delete_time = now()
+		where user_id = #{userId}
+	</update>
+ 	
+ 	<delete id="deleteUserByIds" parameterType="Long">
+ 		update sys_users set delete_time = now() where user_id in
+ 		<foreach collection="array" item="userId" open="(" separator="," close=")">
+ 			#{userId}
+        </foreach> 
+ 	</delete>
+	
+</mapper> 

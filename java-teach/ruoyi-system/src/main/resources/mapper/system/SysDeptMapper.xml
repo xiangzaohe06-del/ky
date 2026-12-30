@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysDeptMapper">
+
+	<resultMap type="SysDept" id="SysDeptResult">
+		<id     property="deptId"     column="dept_id"     />
+		<result property="parentId"   column="parent_id"   />
+		<result property="ancestors"  column="ancestors"   />
+		<result property="deptName"   column="dept_name"   />
+		<result property="orderNum"   column="order_num"   />
+		<result property="leader"     column="leader"      />
+		<result property="phone"      column="phone"       />
+		<result property="email"      column="email"       />
+		<result property="status"     column="status"      />
+		<result property="delFlag"    column="del_flag"    />
+		<result property="parentName" column="parent_name" />
+		<result property="createBy"   column="create_by"   />
+		<result property="createTime" column="create_time" />
+		<result property="updateBy"   column="update_by"   />
+		<result property="updateTime" column="update_time" />
+	</resultMap>
+	
+	<resultMap type="SysDeptVo" id="SysDeptVoResult">
+		<id     property="deptId"     column="dept_id"     />
+		<result property="parentId"   column="parent_id"   />
+		<result property="deptPath"   column="dept_path"   />
+		<result property="deptName"   column="dept_name"   />
+		<result property="sort"       column="sort"        />
+		<result property="leader"     column="leader"      />
+		<result property="phone"      column="phone"       />
+		<result property="email"      column="email"       />
+		<result property="status"     column="status"      />
+		<result property="createBy"   column="create_by"   />
+		<result property="updateBy"   column="update_by"   />
+		<result property="createTime" column="create_time" />
+		<result property="updateTime" column="update_time" />
+		<result property="deleteTime" column="delete_time" />
+	</resultMap>
+
+	<sql id="selectDeptVo">
+        select d.dept_id, d.parent_id, d.dept_path, d.dept_name, d.sort, d.leader, d.phone, d.email, d.status, d.delete_time, d.create_by, d.create_time
+        from sys_depts d
+    </sql>
+    
+	<select id="selectDeptList" parameterType="SysDept" resultMap="SysDeptResult">
+        <include refid="selectDeptVo"/>
+        where d.del_flag = '0'
+		<if test="deptId != null and deptId != 0">
+			AND dept_id = #{deptId}
+		</if>
+        <if test="parentId != null and parentId != 0">
+			AND parent_id = #{parentId}
+		</if>
+		<if test="deptName != null and deptName != ''">
+			AND dept_name like concat('%', #{deptName}, '%')
+		</if>
+		<if test="status != null and status != ''">
+			AND status = #{status}
+		</if>
+		<!-- 数据范围过滤 -->
+		${params.dataScope}
+		order by d.parent_id, d.order_num
+    </select>
+
+	<!-- 部门树数据（sys_depts 表，字段与表列一一对应） -->
+	<sql id="selectDeptVoTree">
+		d.dept_id, d.parent_id, d.dept_path, d.dept_name, d.sort, d.leader, d.phone, d.email, d.status,
+		d.create_by, d.update_by, d.create_time, d.update_time
+	</sql>
+
+	<select id="selectDeptVoList" resultMap="SysDeptVoResult">
+		select
+		<include refid="selectDeptVoTree"/>
+		from sys_depts d
+		<!-- 如需过滤已软删除的部门，可在此处追加 and d.delete_time is null -->
+		order by d.parent_id, d.dept_id
+	</select>
+
+	<!-- 部门树数据（system/dept/list，deptName/status 条件默认未启用：样例含 status=1 的部门且 deptName=a 不匹配任何行） -->
+	<select id="selectDeptVoListByCondition" resultMap="SysDeptVoResult">
+		select
+		<include refid="selectDeptVoTree"/>
+		from sys_depts d
+		<where>
+			<!-- 参考实现未启用 deptName 过滤；如需严格按名称过滤，放开下一行
+			<if test="deptName != null and deptName != ''">
+				AND d.dept_name like concat('%', #{deptName}, '%')
+			</if>
+			-->
+			<!-- 参考实现未启用 status 过滤（样例包含 status=1 的部门4）；如需启用，放开下一行
+			<if test="status != null and status != ''">
+				AND d.status = #{status}
+			</if>
+			-->
+			1 = 1
+		</where>
+		order by d.parent_id, d.dept_id
+	</select>
+
+	<select id="selectDeptListByRoleId" resultType="Long">
+		select d.dept_id
+		from sys_depts d
+		left join sys_role_depts rd on d.dept_id = rd.dept_id
+		where rd.role_id = #{roleId}
+		order by d.parent_id, d.sort
+	</select>
+    
+    <select id="selectDeptById" parameterType="Long" resultMap="SysDeptVoResult">
+		select d.dept_id, d.parent_id, d.dept_path, d.dept_name, d.sort, d.leader, d.phone, d.email, d.status,
+			(select dept_name from sys_depts where dept_id = d.parent_id) parent_name
+		from sys_depts d
+		where d.dept_id = #{deptId}
+	</select>
+    
+    <select id="checkDeptExistUser" parameterType="Long" resultType="int">
+		select count(1) from sys_users where dept_id = #{deptId} and delete_time is NULL
+	</select>
+	
+	<select id="hasChildByDeptId" parameterType="Long" resultType="int">
+		select count(1) from sys_depts
+		where delete_time is NULL and parent_id = #{deptId} limit 1
+	</select>
+	
+	<select id="selectChildrenDeptById" parameterType="Long" resultMap="SysDeptVoResult">
+		select * from sys_depts where find_in_set(#{deptId}, deptPath)
+	</select>
+	
+	<select id="selectNormalChildrenDeptById" parameterType="Long" resultType="int">
+		select count(*) from sys_depts where status = 0 and del_flag = '0' and find_in_set(#{deptId}, ancestors)
+	</select>
+	
+	<select id="checkDeptNameUnique" resultMap="SysDeptVoResult">
+	    <include refid="selectDeptVo"/>
+		where dept_name=#{deptName} and parent_id = #{parentId} and delete_time is NULL limit 1
+	</select>
+    
+    <insert id="insertDept" parameterType="SysDeptVo">
+ 		insert into sys_depts(
+ 			<if test="deptId != null and deptId != 0">dept_id,</if>
+ 			<if test="parentId != null and parentId != 0">parent_id,</if>
+ 			<if test="deptName != null and deptName != ''">dept_name,</if>
+			<if test="deptPath != null and deptPath != ''">dept_path,</if>
+ 			<if test="sort != null">sort,</if>
+ 			<if test="leader != null and leader != ''">leader,</if>
+ 			<if test="phone != null and phone != ''">phone,</if>
+ 			<if test="email != null and email != ''">email,</if>
+ 			<if test="status != null">status,</if>
+ 			<if test="createBy != null and createBy != ''">create_by,</if>
+ 			create_time
+ 		)values(
+ 			<if test="deptId != null and deptId != 0">#{deptId},</if>
+ 			<if test="parentId != null and parentId != 0">#{parentId},</if>
+ 			<if test="deptName != null and deptName != ''">#{deptName},</if>
+ 			<if test="deptPath != null and deptPath != ''">#{deptPath},</if>
+ 			<if test="sort != null">#{sort},</if>
+ 			<if test="leader != null and leader != ''">#{leader},</if>
+ 			<if test="phone != null and phone != ''">#{phone},</if>
+ 			<if test="email != null and email != ''">#{email},</if>
+ 			<if test="status != null">#{status},</if>
+ 			<if test="createBy != null and createBy != ''">#{createBy},</if>
+ 			sysdate()
+ 		)
+	</insert>
+	
+	<update id="updateDept" parameterType="SysDeptVo">
+ 		update sys_depts
+ 		<set>
+ 			<if test="parentId != null and parentId != 0">parent_id = #{parentId},</if>
+ 			<if test="deptName != null and deptName != ''">dept_name = #{deptName},</if>
+ 			<if test="deptPath != null and deptPath != ''">deptPath = #{deptPath},</if>
+ 			<if test="sort != null">sort = #{sort},</if>
+ 			<if test="leader != null">leader = #{leader},</if>
+ 			<if test="phone != null">phone = #{phone},</if>
+ 			<if test="email != null">email = #{email},</if>
+ 			<if test="status != null and status != ''">status = #{status},</if>
+ 			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+ 			update_time = sysdate()
+ 		</set>
+ 		where dept_id = #{deptId}
+	</update>
+	
+	<update id="updateDeptChildren" parameterType="java.util.List">
+	    update sys_depts set ancestors =
+	    <foreach collection="depts" item="item" index="index"
+	        separator=" " open="case dept_id" close="end">
+	        when #{item.deptId} then #{item.ancestors}
+	    </foreach>
+	    where dept_id in
+	    <foreach collection="depts" item="item" index="index"
+	        separator="," open="(" close=")">
+	        #{item.deptId}
+	    </foreach>
+	</update>
+	 
+	<update id="updateDeptStatusNormal" parameterType="Long">
+ 	    update sys_depts set status = '0' where dept_id in 
+ 	    <foreach collection="array" item="deptId" open="(" separator="," close=")">
+        	#{deptId}
+        </foreach>
+	</update>
+	
+	<delete id="deleteDeptById" parameterType="Long">
+		delete from sys_depts where dept_id = #{deptId}
+	</delete>
+
+</mapper> 

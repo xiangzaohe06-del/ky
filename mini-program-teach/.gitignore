@@ -1,0 +1,45 @@
+# 依赖目录
+node_modules/
+
+# 构建输出
+dist/
+unpackage/
+
+# IDE 配置
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# HBuilderX
+.hbuilderx/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# 环境配置
+.env
+.env.local
+.env.*.local
+
+# 微信小程序
+project.config.json
+
+# 测试覆盖率
+coverage/
+
+# 临时文件
+*.local
+
+.claude
+
+*.local.json
+
+# WeChat local developer settings
+project.private.config.json

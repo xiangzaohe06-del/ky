@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.CasbinRuleMapper">
+
+	<resultMap type="CasbinRule" id="CasbinRuleResult">
+		<id     property="id"    column="id"    />
+		<result property="ptype" column="ptype" />
+		<result property="v0"    column="v0"    />
+		<result property="v1"    column="v1"    />
+		<result property="v2"    column="v2"    />
+		<result property="v3"    column="v3"    />
+		<result property="v4"    column="v4"    />
+		<result property="v5"    column="v5"    />
+	</resultMap>
+
+	<select id="selectByRoleKey" parameterType="String" resultMap="CasbinRuleResult">
+		select id, ptype, v0, v1, v2, v3, v4, v5
+		from casbin_rule
+		where v0 = #{roleKey}
+		order by id asc
+	</select>
+
+	<insert id="batchInsert" parameterType="java.util.List">
+		insert into casbin_rule(ptype, v0, v1, v2) values
+		<foreach item="item" index="index" collection="list" separator=",">
+			(#{item.ptype}, #{item.v0}, #{item.v1}, #{item.v2})
+		</foreach>
+	</insert>
+
+	<delete id="deleteByRoleKey" parameterType="String">
+		delete from casbin_rule where v0 = #{roleKey}
+	</delete>
+
+</mapper>

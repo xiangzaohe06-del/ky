@@ -1,0 +1,26 @@
+.runtime/
+vue3-teach/.npm-cache/
+**/node_modules/
+**/dist/
+**/target/
+**/target-local/
+**/.npm-cache/
+**/.env.local
+**/.env.*.local
+/.idea/
+
+# Local credentials and publication artifacts
+github-upload/
+**/project.private.config.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/.env
+!vue3-teach/.env
+**/*.sql.bak
+**/*dump*.sql
+**/*backup*.sql
+/.vscode/
+
+/github-upload.zip
